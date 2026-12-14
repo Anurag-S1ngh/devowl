@@ -10,6 +10,12 @@ final class DevOwlModel {
     var deltas: [String: Int64] = [:]
     /// New junk over the last 7 days (the headline "what's eating your disk this week").
     var weekly: Growth?
+
+    /// True once history reaches back a (nearly) full week, so "this week" is accurate.
+    var coversFullWeek: Bool {
+        guard let since = weekly?.since else { return false }
+        return since <= Date().addingTimeInterval(-6.5 * 86_400)
+    }
     var isScanning = false
     var busyRules: Set<String> = []
     var lastScan: Date?

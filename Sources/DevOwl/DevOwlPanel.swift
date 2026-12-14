@@ -215,7 +215,7 @@ struct RuleRow: View {
                 parts.append(model.isSelectable(result) && selected != count ? "\(selected) of \(count) selected" : "\(count) items")
             }
             if let growth = model.weekly?.addedByRule[result.id], growth > 50_000_000 {
-                parts.append("+\(DiskUsage.format(growth)) this week")
+                parts.append("+\(DiskUsage.format(growth)) \(model.coversFullWeek ? "this week" : "new")")
             }
             return parts.joined(separator: " · ")
         }

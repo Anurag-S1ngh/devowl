@@ -44,7 +44,7 @@ struct GrowthCard: View {
 
     private var title: String {
         guard let since = model.weekly?.since else { return "What's eating your disk" }
-        if since <= Date().addingTimeInterval(-6.5 * 86_400) { return "This week" }
+        if model.coversFullWeek { return "This week" }
         return "Since " + since.formatted(.relative(presentation: .named))
     }
 }
