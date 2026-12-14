@@ -18,14 +18,23 @@ public struct Snapshot: Codable, Sendable, Equatable {
     public var total: Int64 { bytesByRule.values.reduce(0, +) }
 }
 
-/// Stores scan snapshots so Owl can show what's growing.
+/// Stores scan snapshots so DevOwl can show what's growing.
 public struct HistoryStore: Sendable {
     public let fileURL: URL
     public let limit: Int
 
     public static var defaultURL: URL {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("Owl/history.json")
+        let fm = FileManager.default
+        let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let current = support.appendingPathComponent("DevOwl/history.json")
+        // Carry history over from before the rename (the app used to be called "Owl").
+        let legacy = support.appendingPathComponent("Owl/history.json")
+        if !fm.fileExists(atPath: current.path), fm.fileExists(atPath: legacy.path) {
+            try? fm.createDirectory(at: current.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? fm.moveItem(at: legacy, to: current)
+            try? fm.removeItem(at: legacy.deletingLastPathComponent())
+        }
+        return current
     }
 
     public init(fileURL: URL = HistoryStore.defaultURL, limit: Int = 200) {

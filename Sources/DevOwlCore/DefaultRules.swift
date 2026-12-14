@@ -1,6 +1,6 @@
 import Foundation
 
-/// The rules Owl ships with. Export them with `owlscan rules` to publish for review.
+/// The rules DevOwl ships with. Export them with `devowl-scan rules` to publish for review.
 public enum DefaultRules {
     public static let all: [Rule] = [
         // Xcode

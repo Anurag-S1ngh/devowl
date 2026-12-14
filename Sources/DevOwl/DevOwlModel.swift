@@ -1,11 +1,11 @@
 import AppKit
 import Foundation
 import Observation
-import OwlCore
+import DevOwlCore
 
 @MainActor
 @Observable
-final class OwlModel {
+final class DevOwlModel {
     var results: [RuleResult] = []
     var deltas: [String: Int64] = [:]
     var isScanning = false
@@ -17,9 +17,9 @@ final class OwlModel {
     var expanded: Set<String> = []
     /// Item paths the user unticked, per rule. Everything is selected by default.
     var deselected: [String: Set<String>] = [:]
-    var isOnboarded = UserDefaults.standard.bool(forKey: OwlModel.onboardedKey)
+    var isOnboarded = UserDefaults.standard.bool(forKey: DevOwlModel.onboardedKey)
 
-    static let onboardedKey = "owl.onboarded"
+    static let onboardedKey = "devowl.onboarded"
     /// Rules with at most this many items can be expanded to pick items.
     static let maxSelectableItems = 200
     /// Warn when free space drops below this.

@@ -1,22 +1,22 @@
 import AppKit
-import OwlCore
+import DevOwlCore
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Menu bar only: no Dock icon, even when run unbundled via `swift run Owl`.
+        // Menu bar only: no Dock icon, even when run unbundled via `swift run DevOwl`.
         NSApp.setActivationPolicy(.accessory)
     }
 }
 
 @main
-struct OwlApp: App {
+struct DevOwlApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var model = OwlModel()
+    @State private var model = DevOwlModel()
 
     var body: some Scene {
         MenuBarExtra {
-            OwlPanel(model: model)
+            DevOwlPanel(model: model)
         } label: {
             MenuBarLabel(model: model)
                 .task { model.start() }
@@ -26,7 +26,7 @@ struct OwlApp: App {
 }
 
 struct MenuBarLabel: View {
-    let model: OwlModel
+    let model: DevOwlModel
 
     var body: some View {
         HStack(spacing: 3) {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# How much developer junk is on your Mac? — free, read-only check from Owl.
+# How much developer junk is on your Mac? — free, read-only check from DevOwl.
 # It only MEASURES. Nothing is deleted or changed.
 #
 #   curl -fsSL <url>/devjunk.sh | bash
@@ -66,5 +66,5 @@ printf "  %-28s %10s\n" "Total" "$(human "$total")"
 free_kb=$(df -k "$H" | awk 'NR==2 {print $4}')
 printf "  %-28s %10s\n" "Free space" "$(human "$free_kb")"
 echo
-echo "Nothing was deleted. Owl cleans this safely from your menu bar."
+echo "Nothing was deleted. DevOwl cleans this safely from your menu bar."
 echo

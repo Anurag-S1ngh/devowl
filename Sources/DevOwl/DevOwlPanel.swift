@@ -1,8 +1,8 @@
-import OwlCore
+import DevOwlCore
 import SwiftUI
 
-struct OwlPanel: View {
-    let model: OwlModel
+struct DevOwlPanel: View {
+    let model: DevOwlModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -35,7 +35,7 @@ struct OwlPanel: View {
             }
             if !model.results.isEmpty {
                 Text(model.reclaimable > 0
-                     ? "Owl can free up \(DiskUsage.format(model.reclaimable)) more"
+                     ? "DevOwl can free up \(DiskUsage.format(model.reclaimable)) more"
                      : "No developer junk to clean")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -115,7 +115,7 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Hi, I'm Owl 🦉").font(.headline)
+            Text("Hi, I'm DevOwl 🦉").font(.headline)
             Text("I find developer junk (build caches, stale node_modules, package caches, Docker leftovers) and clean it only when you say so.")
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {
@@ -145,7 +145,7 @@ struct WelcomeView: View {
 
 struct RuleRow: View {
     static let height: CGFloat = 46
-    let model: OwlModel
+    let model: DevOwlModel
     let result: RuleResult
 
     private var isEmpty: Bool { result.status != .ok || result.bytes == 0 }
@@ -222,7 +222,7 @@ struct RuleRow: View {
 
 struct ItemRow: View {
     static let height: CGFloat = 26
-    let model: OwlModel
+    let model: DevOwlModel
     let result: RuleResult
     let item: ScanItem
 
@@ -239,7 +239,7 @@ struct ItemRow: View {
                 .font(.caption)
                 .lineLimit(1)
                 .truncationMode(.head)
-                .help(OwlModel.displayPath(item.url))
+                .help(DevOwlModel.displayPath(item.url))
             Spacer()
             if let date = item.lastModified {
                 Text(date, format: .relative(presentation: .named))
@@ -263,7 +263,7 @@ struct ItemRow: View {
     private var label: String {
         if case .projectArtifacts = result.rule.target {
             let parent = item.url.deletingLastPathComponent()
-            return OwlModel.displayPath(parent)
+            return DevOwlModel.displayPath(parent)
         }
         return item.url.lastPathComponent
     }

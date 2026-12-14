@@ -1,10 +1,10 @@
-// Draws Owl's app icon as vector art and writes Resources/AppIcon.icns.
+// Draws DevOwl's app icon as vector art and writes Resources/AppIcon.icns.
 // Run: swift scripts/make-icon.swift   (needs macOS; uses iconutil)
 import AppKit
 
 let root = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent()
 let resources = root.appendingPathComponent("Resources")
-let iconset = FileManager.default.temporaryDirectory.appendingPathComponent("Owl-\(UUID().uuidString).iconset")
+let iconset = FileManager.default.temporaryDirectory.appendingPathComponent("DevOwl-\(UUID().uuidString).iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds a downloadable release: dist/Owl-<version>.zip plus its SHA-256.
+# Builds a downloadable release: dist/DevOwl-<version>.zip plus its SHA-256.
 # Upload both to a GitHub Release. Usage: VERSION=0.1.0 ./scripts/release.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,10 +10,10 @@ export VERSION
 ./scripts/test.sh
 ./scripts/bundle.sh
 
-ZIP="dist/Owl-${VERSION}.zip"
+ZIP="dist/DevOwl-${VERSION}.zip"
 rm -f "$ZIP"
 # ditto keeps the app bundle's metadata and signature intact (plain zip can break them).
-ditto -c -k --keepParent dist/Owl.app "$ZIP"
+ditto -c -k --keepParent dist/DevOwl.app "$ZIP"
 shasum -a 256 "$ZIP" | tee "$ZIP.sha256"
 
 echo

@@ -1,4 +1,4 @@
-# Owl
+# DevOwl
 
 ## Problem Statement
 How might we help Mac developers get back and *keep* tens of gigabytes of disk
@@ -34,7 +34,7 @@ only 8.75 GB free.
       with the price shown and a pre-order or "notify me at launch" button;
       aim for 100 signups / 10 pre-orders.
 - [ ] Developers trust an indie app to delete files: ask 10 beta users; Trash
-      by default; publish the rules (`owlscan rules`).
+      by default; publish the rules (`devowl-scan rules`).
 - [ ] Junk grows back fast enough for the watcher to matter: rescan weekly for
       4 weeks (history is already recorded) and log the growth.
 
@@ -46,7 +46,7 @@ In:
 - [x] Clean → Trash, or run the tool's own command
 - [x] Scan history + "since last scan" growth
 - [x] Menu bar app (total in menu bar, per-rule list, low-space warning)
-- [x] `owlscan` CLI + free `devjunk.sh` validation script
+- [x] `devowl-scan` CLI + free `devjunk.sh` validation script
 - [x] Per-item selection (choose which node_modules to clean)
 - [x] Faster scan: one shared project walk (warm full scan ~5 s)
 - [x] Delete-now vs Move-to-Trash choice; first-run welcome screen
@@ -82,7 +82,12 @@ build with auto-updates (open source + paid convenience build).
   for node_modules triggers one macOS folder-access prompt each. Explain in
   onboarding, or let users pick project folders?
 - Docker Desktop vs OrbStack vs Colima: test `docker system prune` on each
-- Name/domain/trademark check for "Owl" (crowded name; consider "Owl for Devs",
-  owl.dev-style domain)
+- Renamed Owl → DevOwl (Dec 2026): "Owl" clashed with macowl (a menu bar owl
+  keep-awake app) and seemoo-lab/owl. Still to do: check DevOwl on GitHub, domain
+  and trademark before launch.
+- Competition found (Dec 2026): MAC-LIMPO, ClearDisk (free, open source, menu bar,
+  dev caches), Mole ($19 app + 60k-star CLI), TidyBug (paid). DevOwl's edge:
+  growth tracking ("what's eating your disk this week"), stale-only project
+  cleanup, recently used items unticked by default.
 - Payment provider payouts in your country
 - Free tier: scan-only, or one free clean to build trust?

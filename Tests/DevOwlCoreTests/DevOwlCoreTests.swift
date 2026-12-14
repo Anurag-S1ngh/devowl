@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OwlCore
+@testable import DevOwlCore
 
 /// A throwaway fake home directory for each test.
 final class TempHome {

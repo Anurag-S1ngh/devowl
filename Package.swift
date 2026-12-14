@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "Owl",
+    name: "DevOwl",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Owl", targets: ["Owl"]),
-        .executable(name: "owlscan", targets: ["OwlCLI"]),
-        .library(name: "OwlCore", targets: ["OwlCore"]),
+        .executable(name: "DevOwl", targets: ["DevOwl"]),
+        .executable(name: "devowl-scan", targets: ["DevOwlCLI"]),
+        .library(name: "DevOwlCore", targets: ["DevOwlCore"]),
     ],
     targets: [
-        .target(name: "OwlCore"),
-        .executableTarget(name: "Owl", dependencies: ["OwlCore"]),
-        .executableTarget(name: "OwlCLI", dependencies: ["OwlCore"]),
-        .testTarget(name: "OwlCoreTests", dependencies: ["OwlCore"]),
+        .target(name: "DevOwlCore"),
+        .executableTarget(name: "DevOwl", dependencies: ["DevOwlCore"]),
+        .executableTarget(name: "DevOwlCLI", dependencies: ["DevOwlCore"]),
+        .testTarget(name: "DevOwlCoreTests", dependencies: ["DevOwlCore"]),
     ]
 )

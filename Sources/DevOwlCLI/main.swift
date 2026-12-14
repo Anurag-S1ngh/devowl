@@ -1,20 +1,20 @@
 import Foundation
-import OwlCore
+import DevOwlCore
 
-// owlscan — command-line front end for Owl's engine.
+// devowl-scan — command-line front end for DevOwl's engine.
 //
-//   owlscan                      scan and print a report
-//   owlscan --json               scan and print JSON
-//   owlscan rules                print the rule definitions as JSON
-//   owlscan clean <rule-id>      clean one rule (asks first; --yes to skip, --delete to skip the Trash)
+//   devowl-scan                      scan and print a report
+//   devowl-scan --json               scan and print JSON
+//   devowl-scan rules                print the rule definitions as JSON
+//   devowl-scan clean <rule-id>      clean one rule (asks first; --yes to skip, --delete to skip the Trash)
 
 let args = Array(CommandLine.arguments.dropFirst())
 
 func printUsage() {
     print("""
-    usage: owlscan [--json]
-           owlscan rules
-           owlscan clean <rule-id> [--yes] [--delete]
+    usage: devowl-scan [--json]
+           devowl-scan rules
+           devowl-scan clean <rule-id> [--yes] [--delete]
     """)
 }
 
@@ -35,7 +35,7 @@ case "rules":
 
 case "clean":
     guard args.count >= 2, let rule = DefaultRules.all.first(where: { $0.id == args[1] }) else {
-        print("Unknown rule. Run `owlscan rules` to list rule ids.")
+        print("Unknown rule. Run `devowl-scan rules` to list rule ids.")
         exit(2)
     }
     let mode: RemovalMode = args.contains("--delete") ? .delete : .trash
@@ -53,7 +53,7 @@ case "clean":
         case .command(let exe, let a): action = "run `\(([exe] + a).joined(separator: " "))`"
         case .removeItems: action = mode == .trash ? "move these to the Trash" : "PERMANENTLY delete these"
         }
-        print("Owl will \(action). Continue? [y/N] ", terminator: "")
+        print("DevOwl will \(action). Continue? [y/N] ", terminator: "")
         guard readLine()?.lowercased() == "y" else { print("Cancelled."); exit(0) }
     }
     do {
@@ -90,7 +90,7 @@ case nil, "--json":
         exit(0)
     }
 
-    print("🦉 Owl — developer junk report\n")
+    print("🦉 DevOwl — developer junk report\n")
     print(pad("RULE", 26) + pad("SIZE", 11) + pad("ITEMS", 7) + pad("SAFETY", 9) + "SINCE LAST SCAN")
     for r in results {
         let size: String
@@ -105,7 +105,7 @@ case nil, "--json":
     }
     print("\nTotal reclaimable: \(DiskUsage.format(snapshot.total))")
     if let free = DiskUsage.availableCapacity() { print("Free space:        \(DiskUsage.format(free))") }
-    print(String(format: "Scanned in %.1fs. Clean a rule with: owlscan clean <rule-id>", Date().timeIntervalSince(started)))
+    print(String(format: "Scanned in %.1fs. Clean a rule with: devowl-scan clean <rule-id>", Date().timeIntervalSince(started)))
 
 default:
     printUsage()
