@@ -6,7 +6,8 @@
 tells you what's growing, and cleans it safely when you say so. Free and open source.
 
 - **Watches, not just cleans.** Every scan is remembered, so DevOwl can show
-  *"+3.2 GB of new dev junk this week: Gradle +2.1 GB, Bun +800 MB"*, and a notification when one tool suddenly balloons or your disk runs low.
+  *"+3.2 GB of new dev junk this week: Gradle +2.1 GB, Bun +800 MB"*, and it notifies you
+  when one tool suddenly balloons or your disk runs low.
 - **Knows developer junk.** Xcode DerivedData and simulators, stale `node_modules`, Rust `target/`,
   Swift `.build`, npm / Bun / Yarn / pip / uv / Homebrew / Gradle caches, Docker build cache and images.
 - **Careful by default.** Only projects untouched for 30+ days, recently used cache items start
