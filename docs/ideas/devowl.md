@@ -53,6 +53,16 @@ In:
 - [x] SwiftPM `.build` + Swift package cache rules
 - [x] Open-source release: MIT licence, README, CI, `release.sh`
 
+## v0.2 (Dec 2026): growth tracking is the headline
+- [x] Snapshots record free space; weekly growth = sum of increases between scans
+      (cleaning mid-week doesn't hide growth)
+- [x] "This week" card: new junk total, top 3 growers, free-space sparkline
+- [x] Rule rows show "+X this week"
+- [x] Notifications: one tool grew ≥ 2 GB since the last scan, or free space just
+      dropped below 20 GB (max once per topic per day)
+- [x] `devowl-scan growth [days]`
+- [x] Docker clean verified on OrbStack: build cache freed, 30 volumes untouched
+
 ## Decision (Dec 2026): launch free + open source first
 No $99 Apple fee until there's proof of demand. Release unsigned on GitHub
 (users click "Open Anyway" once), launch on Show HN / r/macapps.
@@ -83,8 +93,9 @@ build with auto-updates (open source + paid convenience build).
   onboarding, or let users pick project folders?
 - Docker Desktop vs OrbStack vs Colima: test `docker system prune` on each
 - Renamed Owl → DevOwl (Dec 2026): "Owl" clashed with macowl (a menu bar owl
-  keep-awake app) and seemoo-lab/owl. Still to do: check DevOwl on GitHub, domain
-  and trademark before launch.
+  keep-awake app) and seemoo-lab/owl. DevOwl check: devowl.io GmbH (German
+  WordPress-plugin company) and a small "The Dev Owl" GitHub org exist; no Mac apps.
+  Low risk for a free tool; get a trademark check before selling. Domain: later.
 - Competition found (Dec 2026): MAC-LIMPO, ClearDisk (free, open source, menu bar,
   dev caches), Mole ($19 app + 60k-star CLI), TidyBug (paid). DevOwl's edge:
   growth tracking ("what's eating your disk this week"), stale-only project

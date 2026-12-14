@@ -5,6 +5,7 @@ import DevOwlCore
 //
 //   devowl-scan                      scan and print a report
 //   devowl-scan --json               scan and print JSON
+//   devowl-scan growth [days]        what grew over the last week (or N days)
 //   devowl-scan rules                print the rule definitions as JSON
 //   devowl-scan clean <rule-id>      clean one rule (asks first; --yes to skip, --delete to skip the Trash)
 
@@ -13,6 +14,7 @@ let args = Array(CommandLine.arguments.dropFirst())
 func printUsage() {
     print("""
     usage: devowl-scan [--json]
+           devowl-scan growth [days]
            devowl-scan rules
            devowl-scan clean <rule-id> [--yes] [--delete]
     """)
@@ -28,6 +30,27 @@ func signed(_ bytes: Int64) -> String {
 }
 
 switch args.first {
+case "growth":
+    let days = args.count >= 2 ? Int(args[1]) ?? 7 : 7
+    guard let growth = HistoryStore().growth(lastDays: days), growth.scanCount >= 2 else {
+        print("Not enough history yet. Run `devowl-scan` now and again later (the menu bar app scans every 6 hours).")
+        exit(0)
+    }
+    let names = Dictionary(uniqueKeysWithValues: DefaultRules.all.map { ($0.id, $0.name) })
+    let since = growth.since.formatted(date: .abbreviated, time: .shortened)
+    print("🦉 What's eating your disk since \(since) (\(growth.scanCount) scans)\n")
+    if growth.topGrowers(minBytes: Growth.noticeableBytes).isEmpty {
+        print("No new developer junk. Nice.")
+    } else {
+        for (id, bytes) in growth.topGrowers(minBytes: Growth.noticeableBytes) {
+            print("  " + pad(names[id] ?? id, 26) + "+" + DiskUsage.format(bytes))
+        }
+        print("\n  " + pad("Total added", 26) + "+" + DiskUsage.format(growth.total))
+    }
+    if growth.freeSpace.count >= 2, let first = growth.freeSpace.first, let last = growth.freeSpace.last {
+        print("\nFree space: \(DiskUsage.format(first.bytes)) → \(DiskUsage.format(last.bytes)) (\(signed(last.bytes - first.bytes)))")
+    }
+
 case "rules":
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -68,7 +91,7 @@ case "clean":
 case nil, "--json":
     let started = Date()
     let results = await JunkScanner().scan()
-    let snapshot = Snapshot(results: results)
+    let snapshot = Snapshot(results: results, freeBytes: DiskUsage.availableCapacity())
     let store = HistoryStore()
     let previous = try? store.record(snapshot)
     let deltas = HistoryStore.deltas(from: previous, to: snapshot)

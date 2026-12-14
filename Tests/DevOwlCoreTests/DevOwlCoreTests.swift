@@ -205,6 +205,44 @@ let oldDate = Date(timeIntervalSinceNow: -90 * 86_400)
     #expect(store.load().count == 2) // trimmed to limit
 }
 
+func day(_ n: Double) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + n * 86_400) }
+
+@Test func weeklyGrowthCountsIncreasesAndIgnoresCleaning() throws {
+    let snapshots = [
+        Snapshot(date: day(0), bytesByRule: ["gradle": 1_000, "npm": 500], freeBytes: 9_000),   // before the week
+        Snapshot(date: day(2), bytesByRule: ["gradle": 3_000, "npm": 500], freeBytes: 7_000),   // +2000 gradle
+        Snapshot(date: day(3), bytesByRule: ["gradle": 0, "npm": 600], freeBytes: 10_000),      // cleaned gradle, +100 npm
+        Snapshot(date: day(5), bytesByRule: ["gradle": 1_000, "npm": 600, "new": 50], freeBytes: 9_000), // +1000 gradle
+    ]
+    // Week = days 1...8; it starts from the last scan at or before day 1 (day 0).
+    let growth = try #require(HistoryStore.growth(in: snapshots, since: day(1)))
+    #expect(growth.since == day(0))
+    #expect(growth.addedByRule == ["gradle": 3_000, "npm": 100])
+    #expect(growth.total == 3_100)
+    #expect(growth.topGrowers().first?.ruleID == "gradle")
+    #expect(growth.freeSpace.map(\.bytes) == [9_000, 7_000, 10_000, 9_000])
+    #expect(growth.scanCount == 4)
+}
+
+@Test func growthWithShortHistoryStartsAtFirstScan() throws {
+    let snapshots = [Snapshot(date: day(10), bytesByRule: ["a": 5])]
+    let growth = try #require(HistoryStore.growth(in: snapshots, since: day(3)))
+    #expect(growth.since == day(10))
+    #expect(growth.total == 0)
+    #expect(growth.scanCount == 1)
+    #expect(HistoryStore.growth(in: [], since: day(3)) == nil)
+}
+
+@Test func readsHistoryWrittenBeforeFreeSpaceWasTracked() throws {
+    let home = try TempHome()
+    let file = home.url.appendingPathComponent("history.json")
+    try Data(#"[{"date":"2026-12-01T10:00:00Z","bytesByRule":{"npm-cache":42}}]"#.utf8).write(to: file)
+    let loaded = HistoryStore(fileURL: file).load()
+    #expect(loaded.count == 1)
+    #expect(loaded.first?.bytesByRule["npm-cache"] == 42)
+    #expect(loaded.first?.freeBytes == nil)
+}
+
 @Test func rulesHaveUniqueIDs() {
     let ids = DefaultRules.all.map(\.id)
     #expect(Set(ids).count == ids.count)

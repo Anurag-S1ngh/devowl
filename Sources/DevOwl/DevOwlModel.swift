@@ -8,6 +8,8 @@ import DevOwlCore
 final class DevOwlModel {
     var results: [RuleResult] = []
     var deltas: [String: Int64] = [:]
+    /// New junk over the last 7 days (the headline "what's eating your disk this week").
+    var weekly: Growth?
     var isScanning = false
     var busyRules: Set<String> = []
     var lastScan: Date?
@@ -66,12 +68,17 @@ final class DevOwlModel {
                 self?.freeSpace = DiskUsage.availableCapacity()
             }
         }
-        if isOnboarded { startAutoScan() }
+        weekly = history.growth(lastDays: 7)
+        if isOnboarded {
+            Alerts.requestPermission()
+            startAutoScan()
+        }
     }
 
     func completeOnboarding() {
         UserDefaults.standard.set(true, forKey: Self.onboardedKey)
         isOnboarded = true
+        Alerts.requestPermission()
         startAutoScan()
     }
 
@@ -90,13 +97,22 @@ final class DevOwlModel {
         isScanning = true
         defer { isScanning = false }
         let found = await JunkScanner().scan()
-        let snapshot = Snapshot(results: found)
+        let free = DiskUsage.availableCapacity()
+        let snapshot = Snapshot(results: found, freeBytes: free)
         let previous = try? history.record(snapshot)
         deltas = HistoryStore.deltas(from: previous, to: snapshot)
         results = found
         lastScan = snapshot.date
-        freeSpace = DiskUsage.availableCapacity()
+        freeSpace = free
+        weekly = history.growth(lastDays: 7)
         pruneSelection()
+        Alerts.evaluate(previous: previous, current: snapshot, results: found,
+                        lowSpaceThreshold: lowSpaceThreshold, reclaimable: reclaimable)
+    }
+
+    /// The name shown for a rule id (growth history may include rules no longer in the results).
+    func ruleName(_ id: String) -> String {
+        results.first { $0.id == id }?.rule.name ?? DefaultRules.all.first { $0.id == id }?.name ?? id
     }
 
     // MARK: Item selection

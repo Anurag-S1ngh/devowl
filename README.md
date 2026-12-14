@@ -2,11 +2,16 @@
 
 # DevOwl
 
-**Free, open-source menu bar app that finds and safely cleans developer junk on your Mac.**
+**What's eating your disk this week?** DevOwl watches the developer junk on your Mac,
+tells you what's growing, and cleans it safely when you say so. Free and open source.
 
-Xcode DerivedData, simulators, stale `node_modules`, Rust `target/`, Swift `.build`,
-npm / Bun / Yarn / pip / uv / Homebrew / Gradle caches and Docker leftovers.
-DevOwl shows your free space at a glance, tells you what's reclaimable, and tracks what grows between scans.
+- **Watches, not just cleans.** Every scan is remembered, so DevOwl can show
+  *"+3.2 GB of new dev junk this week: Gradle +2.1 GB, Bun +800 MB"*, the free-space trend,
+  and a notification when one tool suddenly balloons or your disk runs low.
+- **Knows developer junk.** Xcode DerivedData and simulators, stale `node_modules`, Rust `target/`,
+  Swift `.build`, npm / Bun / Yarn / pip / uv / Homebrew / Gradle caches, Docker build cache and images.
+- **Careful by default.** Only projects untouched for 30+ days, recently used cache items start
+  unticked, Docker volumes are never touched, and nothing is removed without asking.
 
 <img src="docs/screenshot.png" width="420" alt="DevOwl's menu bar panel listing reclaimable developer caches, with Gradle expanded to pick items">
 
@@ -51,6 +56,7 @@ DevOwl deletes files, so here's exactly how it decides what it may touch:
 
 ```bash
 swift run devowl-scan                    # report
+swift run devowl-scan growth             # what grew over the last 7 days (or: growth 30)
 swift run devowl-scan --json             # machine-readable report
 swift run devowl-scan rules              # rule definitions
 swift run devowl-scan clean npm-cache    # clean one rule (asks first; --delete skips the Trash)

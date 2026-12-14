@@ -9,6 +9,8 @@ struct DevOwlPanel: View {
             header
             Divider()
             if model.isOnboarded {
+                GrowthCard(model: model)
+                Divider()
                 content
             } else {
                 WelcomeView { model.completeOnboarding() }
@@ -212,8 +214,8 @@ struct RuleRow: View {
                 let selected = model.selectedItems(result).count
                 parts.append(model.isSelectable(result) && selected != count ? "\(selected) of \(count) selected" : "\(count) items")
             }
-            if let growth = model.deltas[result.id], growth > 50_000_000 {
-                parts.append("+\(DiskUsage.format(growth)) since last scan")
+            if let growth = model.weekly?.addedByRule[result.id], growth > 50_000_000 {
+                parts.append("+\(DiskUsage.format(growth)) this week")
             }
             return parts.joined(separator: " · ")
         }
