@@ -56,7 +56,7 @@ In:
 ## v0.2 (Dec 2026): growth tracking is the headline
 - [x] Snapshots record free space; weekly growth = sum of increases between scans
       (cleaning mid-week doesn't hide growth)
-- [x] "This week" card: new junk total, top 3 growers, free-space sparkline
+- [x] "This week" card: new junk total and top 3 growers (free-space sparkline removed by request)
 - [x] Rule rows show "+X this week"
 - [x] Notifications: one tool grew ≥ 2 GB since the last scan, or free space just
       dropped below 20 GB (max once per topic per day)
