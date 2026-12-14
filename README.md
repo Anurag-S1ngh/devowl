@@ -1,4 +1,6 @@
-# 🦉 Owl
+<img src="Resources/AppIcon.png" width="128" alt="Owl icon">
+
+# Owl
 
 **Free, open-source menu bar app that finds and safely cleans developer junk on your Mac.**
 
@@ -6,7 +8,7 @@ Xcode DerivedData, simulators, stale `node_modules`, Rust `target/`, Swift `.bui
 npm / Bun / Yarn / pip / uv / Homebrew / Gradle caches and Docker leftovers.
 Owl shows your free space at a glance, tells you what's reclaimable, and tracks what grows between scans.
 
-<!-- TODO: add a screenshot: docs/screenshot.png -->
+<img src="docs/screenshot.png" width="420" alt="Owl's menu bar panel listing reclaimable developer caches, with Gradle expanded to pick items">
 
 > On my own Mac the first scan found **16 GB** of developer junk with only **8 GB free**.
 > Check yours without installing anything: `./scripts/devjunk.sh` (read-only).

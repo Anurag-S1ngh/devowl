@@ -106,6 +106,15 @@ public struct JunkScanner: Sendable {
 
     // MARK: Fixed paths
 
+    static let minLooseFileBytes: Int64 = 1_000_000
+
+    /// Files tools use to mark or lock a cache. Removing them frees nothing and can confuse the tool.
+    static func isMarkerFile(_ url: URL) -> Bool {
+        let name = url.lastPathComponent
+        return name == ".DS_Store" || name == "CACHEDIR.TAG" || name.hasSuffix(".lock")
+            || name == "user-id.txt"
+    }
+
     func scanPaths(_ rule: Rule, paths: [String], children: Bool) -> RuleResult {
         let fm = FileManager.default
         var items: [ScanItem] = []
@@ -115,9 +124,12 @@ public struct JunkScanner: Sendable {
             guard fm.fileExists(atPath: root.path) else { continue }
             anyExists = true
             if children {
-                let kids = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-                for kid in kids where kid.lastPathComponent != ".DS_Store" {
+                let kids = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+                for kid in kids where !Self.isMarkerFile(kid) {
                     let size = DiskUsage.allocatedSize(of: kid)
+                    let isDirectory = (try? kid.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+                    // Loose small files in a cache root are bookkeeping, not junk worth listing.
+                    if !isDirectory && size < Self.minLooseFileBytes { continue }
                     if size > 0 { items.append(ScanItem(url: kid, bytes: size, lastModified: DiskUsage.modified(kid))) }
                 }
             } else {

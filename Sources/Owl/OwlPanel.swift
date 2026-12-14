@@ -244,7 +244,8 @@ struct ItemRow: View {
             if let date = item.lastModified {
                 Text(date, format: .relative(presentation: .named))
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(model.isRecentlyUsed(item) ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
+                    .help(model.isRecentlyUsed(item) ? "Used recently. Cleaning it means your tools re-download or rebuild it." : "")
             }
             Text(DiskUsage.format(item.bytes))
                 .font(.caption)

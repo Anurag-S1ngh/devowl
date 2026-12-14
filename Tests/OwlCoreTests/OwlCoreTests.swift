@@ -124,6 +124,19 @@ let oldDate = Date(timeIntervalSinceNow: -90 * 86_400)
     #expect(result.items.first?.url.lastPathComponent == "AppB-def") // biggest first
 }
 
+@Test func skipsMarkerAndTinyLooseFilesInCaches() async throws {
+    let home = try TempHome()
+    try home.file(".gradle/caches/modules-2/files/a.jar", bytes: 30_000)
+    try home.file(".gradle/caches/CACHEDIR.TAG", bytes: 100)
+    try home.file(".gradle/caches/user-id.txt.lock", bytes: 100)
+    try home.file(".gradle/caches/user-id.txt", bytes: 100)
+    try home.file(".gradle/caches/small-note.bin", bytes: 5_000)
+    try home.file(".gradle/caches/big-loose.bin", bytes: 2_000_000)
+    let rule = DefaultRules.all.first { $0.id == "gradle-caches" }!
+    let result = await JunkScanner(options: ScanOptions(home: home.url)).scan(rule)
+    #expect(Set(result.items.map { $0.url.lastPathComponent }) == ["modules-2", "big-loose.bin"])
+}
+
 @Test func missingFoldersAreNotApplicable() async throws {
     let home = try TempHome()
     let rule = DefaultRules.all.first { $0.id == "xcode-archives" }!

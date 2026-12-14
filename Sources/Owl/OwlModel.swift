@@ -37,10 +37,14 @@ final class OwlModel {
         return freeSpace < lowSpaceThreshold
     }
 
-    /// Rules with something to clean, biggest first.
+    /// Rules with something worth cleaning (≥ 1 MB), biggest first.
     var visibleResults: [RuleResult] {
-        results.filter { $0.status == .ok && $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }
+        results.filter { $0.status == .ok && $0.bytes >= Self.minVisibleBytes }.sorted { $0.bytes > $1.bytes }
     }
+
+    static let minVisibleBytes: Int64 = 1_000_000
+    /// In "caution" rules, items used this recently start unticked.
+    static let recentUseWindow: TimeInterval = 7 * 86_400
 
     /// Rules that couldn't be measured (e.g. Docker not running) — worth surfacing.
     var unavailableResults: [RuleResult] {
@@ -125,12 +129,22 @@ final class OwlModel {
         return selectedItems(result).reduce(0) { $0 + $1.bytes }
     }
 
-    /// Forget unticked paths that no longer exist after a rescan.
+    /// Forget unticked paths that no longer exist after a rescan, and untick anything in a
+    /// "caution" rule that was used in the last week (deleting it would just cost a re-download).
     private func pruneSelection() {
         for (id, paths) in deselected {
             let current = Set(results.first { $0.id == id }?.items.map(\.url.path) ?? [])
             deselected[id] = paths.intersection(current)
         }
+        let cutoff = Date().addingTimeInterval(-Self.recentUseWindow)
+        for result in results where result.rule.safety == .caution && isSelectable(result) {
+            let recent = result.items.filter { ($0.lastModified ?? .distantPast) > cutoff }.map(\.url.path)
+            if !recent.isEmpty { deselected[result.id, default: []].formUnion(recent) }
+        }
+    }
+
+    func isRecentlyUsed(_ item: ScanItem) -> Bool {
+        (item.lastModified ?? .distantPast) > Date().addingTimeInterval(-Self.recentUseWindow)
     }
 
     /// Height the scrolling list needs (a ScrollView in a menu bar panel has no natural height).
